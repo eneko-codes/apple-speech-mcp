@@ -343,7 +343,7 @@ struct DispatchTests {
         #expect(all.text.contains("state            finished"))
         #expect(all.text.contains("results          0"))
         #expect(!all.text.contains("c.wav#3"))
-        #expect(all.text.contains(try! Regex("started +20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9:]+[+-][0-9]{2}:?[0-9]{2}")))
+        #expect(all.text.contains(try! Regex("started +20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9:]+(Z|[+-][0-9]{2}:?[0-9]{2})")))
         #expect(all.objects == [TouchedObject(name: "a.wav", identifier: "a.wav#1"), TouchedObject(name: "b.wav", identifier: "b.wav#2")])
         let second = await call(tools, "speech_list_analyses", ["limit": 2, "offset": 2])
         #expect(second.text.hasPrefix("Showing 3–3 of 3 analyses. That is all."))
