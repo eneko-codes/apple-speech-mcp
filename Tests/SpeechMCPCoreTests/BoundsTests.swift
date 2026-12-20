@@ -21,10 +21,9 @@ struct BoundsTests {
         return (tools, result, id)
     }
 
-    @Test("Instructions and every description are within the longest a client keeps")
+    @Test("Every description is within the longest a client keeps")
     func descriptionLengths() {
-        #expect(SpeechMCPServer.instructions.utf16.count <= ToolStandard.longestDescription)
-        #expect(ToolStandard.overlongTexts(instructions: SpeechMCPServer.instructions, catalog: ToolCatalog.all()).isEmpty)
+        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
         for tool in ToolCatalog.all() {
             #expect((tool.description ?? "").utf16.count <= ToolStandard.longestDescription, "\(tool.name)")
             #expect(!(tool.description ?? "").isEmpty)

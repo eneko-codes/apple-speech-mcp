@@ -34,51 +34,51 @@
   "tools": [
     {
       "name": "speech_status",
-      "description": "Reports SpeechTranscriber.isAvailable, the maximum and current locale reservations, and the folders this server may read. Opens no file."
+      "description": "Reports whether Speech is available, the reserved locales and the folders this server can read."
     },
     {
       "name": "speech_list_locales",
-      "description": "Lists the supported and installed locales of SpeechTranscriber or DictationTranscriber with their English names, and a locale's supported equivalent, a page at a time."
+      "description": "Lists the locales a Speech module supports and whether their assets are installed."
     },
     {
       "name": "speech_get_asset_status",
-      "description": "Reads AssetInventory.status for a module configuration: unsupported, downloading, supported or installed."
+      "description": "Reports whether the assets for a module and locale are installed on this Mac."
     },
     {
       "name": "speech_install_assets",
-      "description": "Downloads and installs the assets of a module configuration, reserving its locale. Downloads models from Apple's servers and needs confirm=true."
+      "description": "Downloads and installs the Speech assets for a module and locale, reserving the locale."
     },
     {
       "name": "speech_reserve_locale",
-      "description": "Reserves a locale for this program without downloading, which makes an already installed locale usable."
+      "description": "Reserves a locale for this program without downloading anything."
     },
     {
       "name": "speech_release_locale",
-      "description": "Releases a reserved locale; the system removes its assets later. Needs expected_name and confirm=true."
+      "description": "Releases a reserved locale so its assets can be removed."
     },
     {
       "name": "speech_transcribe",
-      "description": "Transcribes an audio file or asset with SpeechAnalyzer and SpeechTranscriber. Long analyses are held under an id."
+      "description": "Transcribes an audio file with SpeechTranscriber and holds the analysis under an id."
     },
     {
       "name": "speech_transcribe_dictation",
-      "description": "Transcribes an audio file or asset with DictationTranscriber, with contextual strings and custom language models. Long analyses are held under an id."
+      "description": "Transcribes an audio file with DictationTranscriber, optionally with a custom language model, and holds the analysis under an id."
     },
     {
       "name": "speech_list_analyses",
-      "description": "Lists the analyses this server holds in memory: id, audio file, state, locale, start time and number of results, a page at a time."
+      "description": "Lists the transcriptions this server holds."
     },
     {
       "name": "speech_get_results",
-      "description": "Collects the results of a held analysis a page at a time."
+      "description": "Reads the transcript of a held transcription."
     },
     {
       "name": "speech_cancel_analysis",
-      "description": "Cancels a held analysis with cancelAndFinishNow(). Needs expected_name, the audio file's name."
+      "description": "Cancels a held transcription."
     },
     {
       "name": "speech_prepare_custom_language_model",
-      "description": "Builds and compiles a custom language model into new files in this server's container. A large model may not finish within one call."
+      "description": "Builds and compiles a custom language model from phrases, pronunciations and templates."
     },
     {
       "name": "speech_list_supported_phonemes",

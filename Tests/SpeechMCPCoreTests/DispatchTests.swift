@@ -357,7 +357,6 @@ struct DispatchTests {
         #expect(message.contains("speech_list_analyses lists it"))
         #expect(message.contains("a large one may not finish within a call"))
         #expect(message.contains("language-models/<identifier>-<version>/language-model.bin"))
-        #expect(ToolCatalog.prepareCustomLanguageModel.description?.contains("A large model may not finish within one call") == true)
     }
 
     @Test("An analysis queued behind the running ones says why it has not started and what frees a slot")
@@ -480,6 +479,7 @@ struct DispatchTests {
             let result = await call(tools, name, arguments)
             #expect(result.isError)
             #expect(result.text.contains("No analysis has the id"))
+            #expect(result.text.contains("speech_list_analyses lists the ids held"))
             #expect(await call(tools, name).isError)
         }
     }
