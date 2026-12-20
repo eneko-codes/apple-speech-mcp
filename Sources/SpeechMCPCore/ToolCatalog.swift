@@ -141,77 +141,53 @@ public enum ToolCatalog {
         ])
     }
 
-    private static let offset = integer(
-        "Number of rows to skip. A result that does not hold every row says the offset for the next page.",
-        range: offsetRange, default: 0)
+    private static let offset = integer("Number of rows to skip.", range: offsetRange, default: 0)
 
     private static func limit(_ things: String, range: ClosedRange<Int>, default def: Int) -> Value {
-        integer("Maximum number of \(things) in one page.", range: range, default: def)
+        integer("Number of \(things) to return.", range: range, default: def)
     }
 
-    private static let pathHelp = """
-        Absolute path, or one starting with ~, inside ~/Desktop, ~/Documents, ~/Code, ~/Downloads or \
-        ~/Music. It is canonicalised (~ expanded, .. removed, symlinks followed) and macOS decides whether it can be read.
-        """
+    private static let pathHelp = "Path of the file to read."
 
-    private static let confirm = boolean("Must be true: the call is refused without it.")
+    private static let confirm = boolean("Must be true to proceed.")
 
-    private static func expectedName(_ kind: String, from source: String) -> Value {
-        string(
-            "The \(kind)'s present name, as \(source) shows it. The call is refused and nothing is changed when the present name differs; letter case and surrounding spaces are ignored.")
+    private static func expectedName(_ kind: String) -> Value {
+        string("The \(kind)'s present name, which the call checks before changing anything.")
     }
 
-    private static let localeHelp = """
-        BCP-47 locale such as es-ES. It must be one of the locales the module supports, \
-        which speech_list_locales lists; a near match is not substituted.
-        """
+    private static let localeHelp = "BCP-47 locale identifier."
 
     private static let readOnly = Tool.Annotations(
         readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false)
 
-    private static let moduleHelp = """
-        Which Speech module the assets are for: SpeechTranscriber (general speech to text) or \
-        DictationTranscriber (the system dictation model).
-        """
+    private static let moduleHelp = "Speech module the assets are for."
 
-    private static let sensitivityHelp = """
-        Adds a SpeechDetector module that skips stretches without speech, at this sensitivity. \
-        It produces no results of its own. Omit to add none.
-        """
+    private static let sensitivityHelp = "Skips stretches without speech at this sensitivity."
 
     private static func speechOptionProperties() -> [String: Value] {
         [
-            "preset": choice(
-                """
-                A SpeechTranscriber.Preset. Give a preset or the three option arguments, not both. \
-                With neither, transcription is used. No preset asks for confidence: pass \
-                attributeOptions instead.
-                """, among: speechPresets),
+            "preset": choice("Preset of the module, instead of the option arguments.", among: speechPresets),
             "transcriptionOptions": choices(
-                "SpeechTranscriber.TranscriptionOption values.", among: speechTranscriptionOptions),
+                "Transcription options.", among: speechTranscriptionOptions),
             "reportingOptions": choices(
-                "SpeechTranscriber.ReportingOption values.", among: speechReportingOptions),
+                "Reporting options.", among: speechReportingOptions),
             "attributeOptions": choices(
-                "SpeechTranscriber.ResultAttributeOption values.", among: attributeOptions),
+                "Result attributes to include.", among: attributeOptions),
             "sensitivityLevel": choice(sensitivityHelp, among: sensitivityLevels),
         ]
     }
 
     private static func dictationOptionProperties() -> [String: Value] {
         [
-            "preset": choice(
-                """
-                A DictationTranscriber.Preset. Give a preset or the four option arguments, not both. \
-                With neither, longDictation is used. A custom language model may accompany a preset.
-                """, among: dictationPresets),
+            "preset": choice("Preset of the module, instead of the option arguments.", among: dictationPresets),
             "contentHints": choices(
-                "DictationTranscriber.ContentHint values.", among: contentHints),
+                "Content hints.", among: contentHints),
             "transcriptionOptions": choices(
-                "DictationTranscriber.TranscriptionOption values.", among: dictationTranscriptionOptions),
+                "Transcription options.", among: dictationTranscriptionOptions),
             "reportingOptions": choices(
-                "DictationTranscriber.ReportingOption values.", among: dictationReportingOptions),
+                "Reporting options.", among: dictationReportingOptions),
             "attributeOptions": choices(
-                "DictationTranscriber.ResultAttributeOption values.", among: attributeOptions),
+                "Result attributes to include.", among: attributeOptions),
             "sensitivityLevel": choice(sensitivityHelp, among: sensitivityLevels),
         ]
     }
@@ -221,23 +197,17 @@ public enum ToolCatalog {
             choices(description, among: first + second.filter { !first.contains($0) })
         }
         return [
-            "preset": choice(
-                """
-                A preset of the module. SpeechTranscriber: \(speechPresets.joined(separator: ", ")). \
-                DictationTranscriber: \(dictationPresets.joined(separator: ", ")). Give a preset or \
-                the option arguments, not both. With neither, \(speechPresets[0]) or \
-                \(dictationPresets[2]) is used.
-                """, among: speechPresets + dictationPresets),
+            "preset": choice("Preset of the module, instead of the option arguments.", among: speechPresets + dictationPresets),
             "contentHints": choices(
-                "DictationTranscriber.ContentHint values. DictationTranscriber only.", among: contentHints),
+                "Content hints.", among: contentHints),
             "transcriptionOptions": union(
-                "The module's TranscriptionOption values. punctuation and emoji are DictationTranscriber only.",
+                "Transcription options.",
                 speechTranscriptionOptions, dictationTranscriptionOptions),
             "reportingOptions": union(
-                "The module's ReportingOption values. fastResults is SpeechTranscriber only, frequentFinalization DictationTranscriber only.",
+                "Reporting options.",
                 speechReportingOptions, dictationReportingOptions),
             "attributeOptions": choices(
-                "The module's ResultAttributeOption values.", among: attributeOptions),
+                "Result attributes to include.", among: attributeOptions),
             "sensitivityLevel": choice(sensitivityHelp, among: sensitivityLevels),
         ]
     }
@@ -245,16 +215,7 @@ public enum ToolCatalog {
     static let status = Tool(
         name: statusName,
         title: "Speech availability, reservations and folders",
-        description: """
-            Reads SpeechTranscriber.isAvailable, AssetInventory.maximumReservedLocales and \
-            AssetInventory.reservedLocales, and names the folders the App Sandbox lets this \
-            server read. It opens no file and shows no permission dialog.
-
-            Returns the scope in one sentence, then the three Speech values (each reserved locale as its \
-            identifier with its English name), the path and process id of this server's binary, and \
-            the five folders it can read with whether macOS asks for permission on first use, \
-            and where in System Settings to grant a folder macOS refuses.
-            """,
+        description: "Reports whether Speech is available, the reserved locales and the folders this server can read.",
         inputSchema: object(properties: [:]),
         annotations: readOnly, effect: .read, on: "speech service"
     )
@@ -262,19 +223,12 @@ public enum ToolCatalog {
     static let listLocales = Tool(
         name: listLocalesName,
         title: "List the locales a Speech module supports",
-        description: """
-            Reads the supportedLocales and installedLocales of one Speech module and, when \
-            equivalentTo is given, its supportedLocale(equivalentTo:).
-
-            Returns \(defaultLocaleLimit) locales to a page, sorted by BCP-47 identifier, each \
-            with its English name and whether its assets are installed on this Mac. With equivalentTo, the first lines \
-            give the module's equivalent of that locale, which can differ in region.
-            """,
+        description: "Lists the locales a Speech module supports and whether their assets are installed.",
         inputSchema: object(
             properties: [
-                "module": choice("The Speech module to list.", among: modules),
+                "module": choice("Speech module to list.", among: modules),
                 "equivalentTo": string(
-                    "A locale, in any spelling Locale accepts, to ask the module for its supported equivalent."),
+                    "Locale whose supported equivalent is asked for."),
                 "limit": limit("locales", range: localeLimitRange, default: defaultLocaleLimit),
                 "offset": offset,
             ],
@@ -285,16 +239,7 @@ public enum ToolCatalog {
     static let getAssetStatus = Tool(
         name: getAssetStatusName,
         title: "Speech asset status for a module configuration",
-        description: """
-            Reads AssetInventory.status(forModules:) for one module configured with the given \
-            locale and options.
-
-            Returns unsupported, downloading, supported or installed, with the locale the module \
-            selected. installed means this program can transcribe now; supported means the assets \
-            are not installed or the locale is not reserved for this program.
-
-            Refuses a locale the module does not support.
-            """,
+        description: "Reports whether the assets for a module and locale are installed on this Mac.",
         inputSchema: object(
             properties: [
                 "module": choice(moduleHelp, among: modules),
@@ -307,22 +252,7 @@ public enum ToolCatalog {
     static let installAssets = Tool(
         name: installAssetsName,
         title: "Download and install Speech assets",
-        description: """
-            Calls AssetInventory.assetInstallationRequest(supporting:) for one module configured \
-            with the given locale and options and, when assets are missing, downloadAndInstall(). \
-            The call reserves the locale for this program if it is not reserved, which uses one \
-            of the maximumReservedLocales. It downloads machine-learning models from Apple's \
-            servers and the system keeps them and shares them with other apps. The call waits \(SpeechTools.defaultInstallWait.components.seconds) \
-            seconds for the download.
-
-            Returns the module, the locale requested and the locale the module selected, the asset \
-            status, whether nothing needed installing or the download's Progress (fraction and unit \
-            counts), and the reserved locales. downloadAndInstall() returns after its first attempt \
-            and the system may retry later.
-
-            Refuses a call without confirm=true, a locale the module does not support, and a \
-            reservation beyond maximumReservedLocales.
-            """,
+        description: "Downloads and installs the Speech assets for a module and locale, reserving the locale.",
         inputSchema: object(
             properties: [
                 "module": choice(moduleHelp, among: modules),
@@ -338,17 +268,7 @@ public enum ToolCatalog {
     static let reserveLocale = Tool(
         name: reserveLocaleName,
         title: "Reserve a locale for this program",
-        description: """
-            Calls AssetInventory.reserve(locale:), which adds the locale to this program's asset \
-            reservations without downloading anything. A locale whose assets are already installed \
-            on this Mac becomes usable by this program.
-
-            Returns true if the locale was reserved now, false if it already was, and the \
-            reservations with their maximum.
-
-            Refuses a locale that neither module supports, and a reservation beyond \
-            maximumReservedLocales.
-            """,
+        description: "Reserves a locale for this program without downloading anything.",
         inputSchema: object(
             properties: ["locale": string(localeHelp)], required: ["locale"]),
         annotations: Tool.Annotations(
@@ -359,22 +279,12 @@ public enum ToolCatalog {
     static let releaseLocale = Tool(
         name: releaseLocaleName,
         title: "Release a reserved locale",
-        description: """
-            Calls AssetInventory.release(reservedLocale:), which removes the reservation and \
-            unsubscribes this program from the assets that depended on it. The system deletes the \
-            assets later, unless another program uses them. Reserve the locale again to undo it.
-
-            Returns the locale with its English name, true if the locale was reserved and is released, \
-            false if it was not reserved, and the remaining reservations.
-
-            Refuses a call without confirm=true, and a call whose expected_name differs from the \
-            locale's English name.
-            """,
+        description: "Releases a reserved locale so its assets can be removed.",
         inputSchema: object(
             properties: [
                 "reservedLocale": string(
-                    "BCP-47 locale to release, as speech_status lists it among the reserved locales."),
-                "expected_name": expectedName("locale", from: "speech_status or speech_list_locales, in English, for example Spanish (Spain)"),
+                    "BCP-47 identifier of the reserved locale to release."),
+                "expected_name": expectedName("locale"),
                 "confirm": confirm,
             ],
             required: ["reservedLocale", "expected_name", "confirm"]),
@@ -383,47 +293,18 @@ public enum ToolCatalog {
         effect: .delete, on: "locale reservation"
     )
 
-    private static let analysisDescription = """
-        The analysis runs in the background and is held by this server under an id, the audio file's name \
-        and the number of analyses this server has started so far, such as meeting.m4a#3, in memory, until the process ends. The call waits up to \(SpeechTools.defaultAnalysisWait.components.seconds) \
-        seconds for it. At most \(AnalysisRegistry.maximumRunning) analyses run at once and the \
-        others queue. Only final results are produced, not volatile ones. The audio is analysed on this Mac. \
-        Starting an analysis when \(AnalysisRegistry.maximumHeld) are held drops the oldest finished one this server holds, \
-        and its results can no longer be collected.
-        """
-
-    private static let resultsDescription = """
-        the id, the state (queued, running, finished, failed with its error, or cancelled), the \
-        module, the locale requested and the locale the module selected, each with its English name, the audio file's name and path, the \
-        number of results held, the seconds elapsed and the audio time analysed, then \
-        \(defaultResultLimit) results to a page in audio order. At most \(AnalysisRegistry.maximumResults) \
-        results are held for one analysis. A result holds its range (start \
-        and duration in seconds), text, alternatives when the module gave more than one, and runs, \
-        each with its audioTimeRange and transcriptionConfidence (0–1) when attributeOptions asked for them.
-        """
-
     private static let sourceProperties: [String: Value] = [
         "inputAudioFile": string(
-            "Audio file opened with AVAudioFile and analysed with analyzeSequence(from:). Give this or asset. \(pathHelp)"),
+            "Audio file to transcribe, instead of asset. \(pathHelp)"),
         "asset": string(
-            "File opened as an AVAsset whose first audio track is read by AssetInputSequenceProvider, so audio and video containers work. Give this or inputAudioFile. \(pathHelp)"),
+            "Audio or video file whose first audio track is transcribed, instead of inputAudioFile. \(pathHelp)"),
         "limit": limit("results", range: resultLimitRange, default: defaultResultLimit),
     ]
 
     static let transcribe = Tool(
         name: transcribeName,
         title: "Transcribe an audio file with SpeechTranscriber",
-        description: """
-            Runs a SpeechAnalyzer with a SpeechTranscriber module, and a SpeechDetector when \
-            sensitivityLevel is given, over one audio file or asset. \(analysisDescription)
-
-            Returns \(resultsDescription)
-
-            Refuses a file macOS does not let this server read (the error names the folder and where \
-            to allow it), a file that does not exist, a locale that is not supported, one whose assets \
-            are not installed and reserved for this program, and a new analysis when \
-            \(AnalysisRegistry.maximumHeld) are held and none has finished.
-            """,
+        description: "Transcribes an audio file with SpeechTranscriber and holds the analysis under an id.",
         inputSchema: object(
             properties: [
                 "locale": string(localeHelp)
@@ -438,37 +319,17 @@ public enum ToolCatalog {
     static let transcribeDictation = Tool(
         name: transcribeDictationName,
         title: "Transcribe an audio file with DictationTranscriber",
-        description: """
-            Runs a SpeechAnalyzer with a DictationTranscriber module, the system dictation \
-            model, and a SpeechDetector when sensitivityLevel is given, over one audio file or \
-            asset. contextualStrings go to the analyzer's AnalysisContext under the general tag; \
-            languageModel, vocabulary and weight become a customizedLanguage content hint. \
-            \(analysisDescription)
-
-            Returns \(resultsDescription)
-
-            Refuses a file macOS does not let this server read (the error names the folder and where \
-            to allow it), a file that does not exist, a locale that is not supported, one whose assets \
-            are not installed and reserved for this program, and a new analysis when \
-            \(AnalysisRegistry.maximumHeld) are held and none has finished.
-            """,
+        description: "Transcribes an audio file with DictationTranscriber, optionally with a custom language model, and holds the analysis under an id.",
         inputSchema: object(
             properties: [
                 "locale": string(localeHelp),
                 "contextualStrings": stringArray(
-                    """
-                    Words or phrases to recognise even when outside the system vocabulary. Keep them \
-                    to one or two words each.
-                    """, longest: longestContextualStrings),
-                "languageModel": string(
-                    """
-                    Compiled language model file, as speech_prepare_custom_language_model returned it \
-                    in languageModel.
-                    """),
+                    "Words or phrases to recognise.", longest: longestContextualStrings),
+                "languageModel": string("Compiled language model file."),
                 "vocabulary": string(
-                    "Compiled vocabulary file that came with the language model, as speech_prepare_custom_language_model returned it in vocabulary. Needs languageModel."),
+                    "Compiled vocabulary file of the language model."),
                 "weight": number(
-                    "Relative weight of the custom model, 0 to 1. Needs languageModel.", range: weightRange),
+                    "Relative weight of the custom model.", range: weightRange),
             ].merging(dictationOptionProperties()) { first, _ in first }
                 .merging(sourceProperties) { first, _ in first },
             required: ["locale"]),
@@ -480,15 +341,7 @@ public enum ToolCatalog {
     static let listAnalyses = Tool(
         name: listAnalysesName,
         title: "List the held analyses",
-        description: """
-            Reads the analyses this server holds in memory, started by speech_transcribe or \
-            speech_transcribe_dictation in this process, whether queued, running or finished.
-
-            Returns \(defaultAnalysisLimit) analyses to a page, in the order they started: id, \
-            audio file name and path, state (queued, running, finished, failed or cancelled), \
-            locale requested with its English name, start time in ISO 8601 with this Mac's time zone \
-            offset, and number of results held.
-            """,
+        description: "Lists the transcriptions this server holds.",
         inputSchema: object(
             properties: [
                 "limit": limit("analyses", range: analysisLimitRange, default: defaultAnalysisLimit),
@@ -500,18 +353,10 @@ public enum ToolCatalog {
     static let getResults = Tool(
         name: getResultsName,
         title: "Collect the results of a held analysis",
-        description: """
-            Reads the results the server holds for one analysis started by speech_transcribe or \
-            speech_transcribe_dictation, whether it is queued, running or finished. Analyses are \
-            held in this server's memory and end with it.
-
-            Returns \(resultsDescription)
-
-            Refuses an id that no held analysis has.
-            """,
+        description: "Reads the transcript of a held transcription.",
         inputSchema: object(
             properties: [
-                "id": string("The id speech_transcribe or speech_transcribe_dictation returned."),
+                "id": string("Id of the held transcription."),
                 "limit": limit("results", range: resultLimitRange, default: defaultResultLimit),
                 "offset": offset,
             ],
@@ -522,19 +367,11 @@ public enum ToolCatalog {
     static let cancelAnalysis = Tool(
         name: cancelAnalysisName,
         title: "Cancel a held analysis",
-        description: """
-            Calls cancelAndFinishNow() on the analysis, which cancels its pending work and \
-            finishes it. A queued analysis never starts. Results already produced stay held.
-
-            Returns the id, the audio file's name and the state the analysis is in.
-
-            Refuses an id that no held analysis has, and a call whose expected_name differs from the \
-            analysis's audio file name.
-            """,
+        description: "Cancels a held transcription.",
         inputSchema: object(
             properties: [
-                "id": string("The id of the analysis to cancel, as speech_transcribe or speech_transcribe_dictation returned it."),
-                "expected_name": expectedName("audio file", from: "speech_get_results"),
+                "id": string("Id of the held transcription."),
+                "expected_name": expectedName("audio file"),
             ],
             required: ["id", "expected_name"]),
         annotations: Tool.Annotations(
@@ -545,47 +382,27 @@ public enum ToolCatalog {
     static let prepareCustomLanguageModel = Tool(
         name: prepareCustomLanguageModelName,
         title: "Build a custom language model",
-        description: """
-            Builds an SFCustomLanguageModelData from the phrase counts, pronunciations and \
-            templates given, writes it with export(to:), and compiles it with \
-            SFSpeechLanguageModel.prepareCustomLanguageModel. It creates a new folder named after \
-            identifier and version inside this server's own container, and writes three files \
-            there. It never overwrites: when the folder exists, a number is added to its name. The \
-            files are not deleted by this server.
-
-            Returns the paths of the training data, the compiled languageModel and the compiled \
-            vocabulary.
-
-            A large model may not finish within one call: the call is then abandoned, and a folder \
-            for the model, named after identifier and version, may still appear in the container's \
-            language-models folder. Passing languageModel with the path \
-            language-models/<identifier>-<version>/language-model.bin to speech_transcribe_dictation \
-            says that nothing exists until its files do.
-
-            Refuses a call with none of phraseCounts, customPronunciations and templates, and a \
-            template that names a class not defined in classes.
-            """,
+        description: "Builds and compiles a custom language model from phrases, pronunciations and templates.",
         inputSchema: object(
             properties: [
                 "locale": string(
-                    "BCP-47 locale of the training data. It must match the locale used to transcribe later."),
+                    "BCP-47 locale of the training data."),
                 "identifier": .object([
                     "type": .string("string"),
                     "description": .string(
-                        "A name you choose for the model, not one a tool gives. Letters, digits, . _ - only, at most \(longestIdentifier) characters."),
-                    "examples": .array([.string("chess-moves")]),
+                        "Name of the model."),
                 ]),
                 "version": string(
-                    "Tells versions of the model apart. Same characters as identifier."),
+                    "Version of the model."),
                 "phraseCounts": objectArray(
-                    "PhraseCount samples that bias the model toward phrases.",
+                    "Phrases the model should favour.",
                     longest: longestPhraseCounts,
                     properties: [
                         "phrase": string("The phrase."),
                         "count": integer("Its weight.", range: phraseCountRange),
                     ], required: ["phrase", "count"]),
                 "customPronunciations": objectArray(
-                    "CustomPronunciation terms the model should know. speech_list_supported_phonemes lists the symbols a locale accepts.",
+                    "Terms with their pronunciations.",
                     longest: longestPronunciations,
                     properties: [
                         "grapheme": string("The written form of the term."),
@@ -593,23 +410,23 @@ public enum ToolCatalog {
                             "X-SAMPA pronunciations of the term.", longest: longestPhonemes),
                     ], required: ["grapheme", "phonemes"]),
                 "templates": objectArray(
-                    "Template phrases, in which <name> refers to a class defined in classes.",
+                    "Template phrases referring to classes.",
                     longest: longestTemplates,
                     properties: [
-                        "body": string("The template, such as: Move my <piece> to <square>."),
+                        "body": string("The template text."),
                         "count": integer(
                             "How many samples the template expands to.", range: phraseCountRange),
                     ], required: ["body", "count"]),
                 "classes": .object([
                     "type": .string("object"),
                     "description": .string(
-                        "Template classes: each key is a class name and its value the strings that may replace it. At most \(longestClasses) classes of \(longestClassValues) values."),
+                        "Class names with the strings that may replace each."),
                     "additionalProperties": .object([
                         "type": .string("array"), "items": .object(["type": .string("string")]),
                     ]),
                 ]),
                 "ignoresCache": boolean(
-                    "Recompile even when the training data is unchanged. Default false."),
+                    "Recompile even when the training data is unchanged."),
             ],
             required: ["locale", "identifier", "version"]),
         annotations: Tool.Annotations(
@@ -620,15 +437,10 @@ public enum ToolCatalog {
     static let listSupportedPhonemes = Tool(
         name: listSupportedPhonemesName,
         title: "List the X-SAMPA phonemes a locale supports",
-        description: """
-            Reads SFCustomLanguageModelData.supportedPhonemes(locale:), the subset of X-SAMPA \
-            symbols the Speech framework accepts in custom pronunciations for a locale.
-
-            Returns \(defaultPhonemeLimit) symbols to a page in the order Speech lists them.
-            """,
+        description: "Lists the X-SAMPA phonemes a locale accepts in custom pronunciations.",
         inputSchema: object(
             properties: [
-                "locale": string("BCP-47 locale whose phonemes are listed, such as es-ES."),
+                "locale": string("BCP-47 locale whose phonemes are listed."),
                 "limit": limit("symbols", range: phonemeLimitRange, default: defaultPhonemeLimit),
                 "offset": offset,
             ],

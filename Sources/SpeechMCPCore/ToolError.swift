@@ -104,7 +104,7 @@ public enum ToolError: Error, Equatable {
             return """
                 No analysis has the id '\(ToolStandard.echo(id))'. Analyses are held in the \
                 memory of this server process, so they end with it, and the oldest finished \
-                ones are dropped when new ones start.
+                ones are dropped when new ones start. speech_list_analyses lists the ids held.
                 """
 
         case .analysisFailed(let detail):
