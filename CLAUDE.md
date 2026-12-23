@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This server exposes Apple's Speech framework with Apple's names: `SpeechAnalyzer`, `SpeechTranscriber`, `DictationTranscriber`, `AssetInventory` and `SFCustomLanguageModelData`. It adds no logic beyond validating arguments, bounding size and time, naming every object, and holding long analyses by id. No microphone, no `SFSpeechRecognizer`. Minimum macOS 27.0; no symbol that exists only in the 27.3 SDK (CI has Xcode 27.2).
+This server exposes Apple's Speech framework with Apple's names: `SpeechAnalyzer`, `SpeechTranscriber`, `DictationTranscriber`, `AssetInventory` and `SFCustomLanguageModelData`. It adds no logic beyond validating arguments, bounding size and time, naming every object, and holding long analyses by id. No microphone, no `SFSpeechRecognizer`. Minimum macOS 27.0; no symbol that exists only in the 27.3 SDK (Xcode 27.2 must be able to build it).
 
 ## Data
 
