@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "apple-speech-mcp",
   "display_name": "Speech",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "On-device speech to text for audio files through Apple's Speech framework",
   "long_description": "A local MCP server written in Swift that exposes Apple's Speech framework: SpeechAnalyzer with SpeechTranscriber and DictationTranscriber, the locale assets they need (status, install, reserve, release), contextual strings, custom language models and phonemes.\n\nTranscription runs on this Mac and reads audio and video files only in ~/Desktop, ~/Documents, ~/Code, ~/Downloads and ~/Music, fixed by the macOS App Sandbox. The only files the server writes are the custom language models it builds, inside its own container. macOS asks for permission the first time a call reaches Desktop, Documents or Downloads. A recording too long for one call is held by the server under an id, named after the audio file, and collected with speech_get_results. The server reports the locale the module really used and never substitutes a locale. There is no microphone capture and no SFSpeechRecognizer.\n\nEvery result is bounded and says what it left out, with the exact arguments for the rest. Every call is logged in ~/Library/Logs/codes.eneko.mcp with the names of the audio files and locales it touched, never the text heard.\n\nspeech_install_assets downloads models from Apple's servers and needs confirm=true; every other tool works offline. Each tool has its own permission switch in Claude.\n\nNot affiliated with or endorsed by Apple Inc.",
   "author": {
