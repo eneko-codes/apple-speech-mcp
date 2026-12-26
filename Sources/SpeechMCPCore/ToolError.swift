@@ -17,6 +17,7 @@ public enum ToolError: Error, Equatable {
     case storeFailure(String)
     case unknownTool(String)
     case timedOut(seconds: Int)
+    case aliasNotFollowed(FinderAlias.Problem)
 
     static let detailWidth = 2_000
 
@@ -46,6 +47,9 @@ public enum ToolError: Error, Equatable {
 
     public var message: String {
         switch self {
+        case .aliasNotFollowed(let problem):
+            return problem.localizedDescription
+
         case .missingArgument(let name):
             return "Missing required argument '\(name)'."
 
