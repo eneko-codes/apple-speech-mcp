@@ -31,7 +31,7 @@ struct PathScopeTests {
         }
     }
 
-    @Test("A path outside the five folders is not judged here: the sandbox refuses it when it is opened")
+    @Test("A path outside the four folders is not judged here: the sandbox refuses it when it is opened")
     func nothingLimitsAPath() throws {
         #expect(try scope().resolve("/etc/hosts", argument: "asset").path == "/etc/hosts")
     }
