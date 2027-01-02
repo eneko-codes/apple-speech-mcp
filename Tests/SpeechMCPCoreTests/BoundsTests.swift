@@ -41,7 +41,7 @@ struct BoundsTests {
     func annotations() {
         let changing: Set = [
             "speech_install_assets", "speech_reserve_locale", "speech_release_locale",
-            "speech_cancel_analysis", "speech_prepare_custom_language_model",
+            "speech_cancel_analysis", "speech_prepare_custom_language_model", "speech_choose_folder",
         ]
         for tool in ToolCatalog.all() {
             #expect(

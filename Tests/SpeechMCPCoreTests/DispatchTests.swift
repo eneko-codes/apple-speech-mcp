@@ -14,24 +14,26 @@ struct DispatchTests {
         let missing = await call(tools, "speech_nothing")
         #expect(missing.isError)
         #expect(missing.text.contains("is not a tool of this server"))
+        let everyTool = FolderChoosing(
+            tools, server: "invented-mcp",
+            folders: ChosenFolders(paths: [], canWrite: false), ask: { _ in .cancelled })
         for tool in ToolCatalog.all() {
-            let result = await call(tools, tool.name, ["bogus": 1])
+            let result = await everyTool.handle(ToolCall(name: tool.name, arguments: ["bogus": 1]))
             #expect(result.isError, "\(tool.name)")
-            #expect(result.text.contains("this tool has no such argument") || result.text.contains("takes no arguments"), "\(tool.name)")
+            #expect(["this tool has no such argument", "takes no arguments", "Not an argument: 'bogus'"].contains { result.text.contains($0) }, "\(tool.name)")
         }
     }
 
-    @Test("speech_status reports the Speech values and the five folders, opens nothing and takes no argument")
+    @Test("speech_status reports the Speech values and the chosen folders and takes no argument")
     func status() async {
         let result = await call(scopedTools(), "speech_status")
         #expect(!result.isError)
         #expect(result.objects.isEmpty)
-        #expect(result.text.hasPrefix("Speech scope: this server can read audio and video files in ~/Desktop, ~/Documents, ~/Code, ~/Downloads and ~/Music"))
+        #expect(result.text.contains("No folder is chosen yet") && result.text.contains("speech_choose_folder"))
         #expect(result.text.contains("SpeechTranscriber.isAvailable true"))
         #expect(result.text.contains("maximumReservedLocales        5"))
         #expect(result.text.contains("reservedLocales               es-ES (Spanish (Spain))"))
-        #expect(result.text.contains("\(UserHome.path)/Music — read only, macOS asks for no permission"))
-        #expect(result.text.contains("Files & Folders → apple-speech-mcp"))
+        #expect(result.text.contains("language models it builds, inside its own container"))
         #expect(await call(scopedTools(), "speech_status", ["limit": 5]).isError)
     }
 

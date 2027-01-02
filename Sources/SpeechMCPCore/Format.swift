@@ -79,31 +79,16 @@ public struct Format: Sendable {
     }
 
     public func status(
-        speech: SpeechStatus, binaryPath: String, folders: [ReachableFolder] = Folders.reachable()
+        speech: SpeechStatus, binaryPath: String, folders: ChosenFolders = .shared
     ) -> String {
-        var text = "Speech scope: this server can \(Folders.summary(folders)), fixed by the App Sandbox, and nothing else.\n\n"
-        text += Self.block([
+        Self.block([
             ("SpeechTranscriber.isAvailable", "\(speech.isAvailable)"),
             ("maximumReservedLocales", "\(speech.maximumReservedLocales)"),
             ("reservedLocales", Self.localeLabels(speech.reservedLocales)),
             ("binary", binaryPath),
             ("process", "pid \(ProcessInfo.processInfo.processIdentifier)"),
-        ])
-        text += "\n\nFolders:\n"
-        text += folders.map { folder in
-            let privacy = folder.isProtectedByPrivacy ? "macOS asks for permission on first use" : "macOS asks for no permission"
-            return "  \(folder.path) — read only, \(privacy)"
-        }.joined(separator: "\n")
-        text += """
-
-
-            Nothing was opened to produce this text, so it shows no permission dialog and cannot say whether \
-            macOS lets this server into a folder. A tool that opens an audio file reports a refusal with the folder \
-            named; then open System Settings → Privacy & Security → Files & Folders → apple-speech-mcp and turn \
-            the folder on (add the server with + first if it is not listed). It takes effect at once. Before \
-            macOS 27.3 that list cannot be edited, and the only way is Full Disk Access, which is the whole disk.
-            """
-        return text
+        ]) + "\n\n" + folders.summary + " speech_choose_folder lets the person choose one."
+            + "\n\nThe only files it writes are the custom language models it builds, inside its own container."
     }
 
     public func locales(
