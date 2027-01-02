@@ -14,44 +14,25 @@ struct FolderTests {
         return try #require(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
     }
 
-    @Test("The entitlements hold the sandbox, Downloads and Music read only, three read-only folders and the log folder")
+    @Test("The entitlements hold the sandbox, the folders the person chooses and the log folder")
     func entitlements() throws {
         let entitlements = try property("Resources/entitlements.plist")
         #expect(
             Set(entitlements.keys) == [
                 "com.apple.security.app-sandbox",
-                "com.apple.security.files.downloads.read-only",
-                "com.apple.security.assets.music.read-only",
-                "com.apple.security.temporary-exception.files.home-relative-path.read-only",
+                "com.apple.security.files.user-selected.read-only",
+                "com.apple.security.files.bookmarks.app-scope",
                 "com.apple.security.temporary-exception.files.home-relative-path.read-write",
             ])
-        #expect(entitlements["com.apple.security.files.downloads.read-only"] as? Bool == true)
-        #expect(entitlements["com.apple.security.assets.music.read-only"] as? Bool == true)
-        #expect(
-            entitlements["com.apple.security.temporary-exception.files.home-relative-path.read-only"] as? [String]
-                == ["/Desktop/", "/Documents/", "/Code/"])
         #expect(
             entitlements["com.apple.security.temporary-exception.files.home-relative-path.read-write"] as? [String]
                 == ["/Library/Logs/codes.eneko.mcp/"])
     }
 
-    @Test("The folders the status tool names are the five the entitlements open, all read only")
-    func entitlementsMatchStatus() throws {
-        let named = Folders.reachable(home: "").map(\.name)
-        #expect(named == ["Desktop", "Documents", "Code", "Downloads", "Music"])
-        let entitlements = try property("Resources/entitlements.plist")
-        let readOnly = try #require(
-            entitlements["com.apple.security.temporary-exception.files.home-relative-path.read-only"] as? [String])
-        #expect(readOnly == Folders.reachable(home: "").filter { ["Desktop", "Documents", "Code"].contains($0.name) }.map { $0.path + "/" })
-    }
-
-    @Test("Info.plist asks for Desktop, Documents and Downloads, for no volume and for no speech recognition")
+    @Test("Info.plist declares no speech recognition and no other permission")
     func usageDescriptions() throws {
         let info = try property("Resources/Info.plist")
-        let keys = info.keys.filter { $0.hasSuffix("UsageDescription") }
-        #expect(
-            Set(keys) == ["NSDesktopFolderUsageDescription", "NSDocumentsFolderUsageDescription", "NSDownloadsFolderUsageDescription"])
-        for key in keys { #expect((info[key] as? String)?.contains("write") == false, "\(key)") }
+        #expect(info.keys.filter { $0.hasSuffix("UsageDescription") }.isEmpty)
     }
 
     @Test("The manifest has no folder setting and passes the program no arguments")
@@ -104,15 +85,14 @@ struct FolderTests {
         ])
     }
 
-    @Test("A refusal by the sandbox is told from one by the file's own mode, and names the folder to allow")
+    @Test("A refusal by the sandbox is told from one by the file's own mode, and names the tool that lets the person choose the folder")
     func refusalKinds() {
-        let inside = ToolError.macOSRefused(path: UserHome.path + "/Documents/a.m4a").message
-        #expect(inside.contains("Files & Folders → apple-speech-mcp and turn on Documents"))
-        let outside = ToolError.macOSRefused(path: "/etc/hosts").message
-        #expect(outside.contains("outside the folders this server can reach"))
-        #expect(outside.contains("write only the custom language models it builds, inside its own container"))
-        let unprotected = ToolError.macOSRefused(path: UserHome.path + "/Code/a.m4a").message
-        #expect(unprotected.contains("system flag"))
+        let folders = ChosenFolders(paths: ["/Users/user/Work"], canWrite: false)
+        let outside = ToolError.macOSRefusal(path: "/etc/hosts", folders: folders)
+        #expect(outside.contains("outside the folders the person chose") && outside.contains("/Users/user/Work"))
+        #expect(outside.contains("speech_choose_folder"))
+        let inside = ToolError.macOSRefusal(path: "/Users/user/Work/a.m4a", folders: folders)
+        #expect(inside.contains("although the person chose its folder") && !inside.contains("speech_choose_folder"))
         #expect(ToolError.filePermissionRefused(path: "/p").message.contains("not a sandbox or privacy refusal"))
     }
 

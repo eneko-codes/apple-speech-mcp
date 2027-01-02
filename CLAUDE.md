@@ -9,7 +9,7 @@ Tests run against `FakeSpeechStore` and invented data; never use the owner's rec
 ## Architecture
 
 - `SpeechStore` is the seam: everything above it is tested with a double, `SystemSpeechStore` is the only file that touches Speech and, apart from `FinderAlias.swift`, the files a call names.
-- The folders are the sandbox's: `Folders` names the five, `FolderTests` holds them to the entitlements, and no code limits a path. `PathScope` follows Finder aliases and canonicalises, and is the only way to a `ScopedPath`. `requireReadableFile` opens the file to tell which refusal it was (`EPERM` is macOS, `EACCES` the file's own mode).
+- The folders are the person's choice: `ChosenFolders` opens the panel, keeps the bookmarks and reopens them, and no code or entitlement names one. `PathScope` follows Finder aliases and canonicalises, and is the only way to a `ScopedPath`. `requireReadableFile` opens the file to tell which refusal it was (`EPERM` is macOS, `EACCES` the file's own mode).
 - The objects of a call are the files and locales its arguments name, found by `SpeechTools.declaredObjects`, plus the analysis an `id` names. An analysis is named by its audio file; its id is that name and a counter (`AnalysisRegistry.start`).
 - `ToolError.clipped` bounds the text of `storeFailure` and `analysisFailed`; `ToolStandard.echo` is for echoing arguments only, because it would cut the next step off a translated Speech error.
 - `AnalysisRegistry` holds analyses by id, runs at most two at once, keeps at most 16 analyses of at most 20000 results each and evicts the oldest finished one. `cancel` ends a task, whose cancellation handler calls `cancelAndFinishNow()`.

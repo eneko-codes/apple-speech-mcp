@@ -1,6 +1,6 @@
 # apple-speech-mcp
 
-A local MCP server, written in Swift on Apple's Speech framework, that exposes to Claude what Speech offers developers on macOS 27: `SpeechAnalyzer` with `SpeechTranscriber` and `DictationTranscriber`, the locale assets they need, contextual strings, custom language models and phonemes. It ships as a Claude extension, and each of its 13 tools is a permission switch in Claude. Transcription runs on this Mac. There is no microphone capture, no `SFSpeechRecognizer` and no third-party library.
+A local MCP server, written in Swift on Apple's Speech framework, that exposes to Claude what Speech offers developers on macOS 27: `SpeechAnalyzer` with `SpeechTranscriber` and `DictationTranscriber`, the locale assets they need, contextual strings, custom language models and phonemes. It ships as a Claude extension, and each of its 14 tools is a permission switch in Claude. Transcription runs on this Mac. There is no microphone capture, no `SFSpeechRecognizer` and no third-party library.
 
 Not affiliated with or endorsed by Apple Inc.
 
@@ -8,7 +8,8 @@ Not affiliated with or endorsed by Apple Inc.
 
 | Tool | Effect | What it does |
 |---|---|---|
-| `speech_status` | read | Reads `SpeechTranscriber.isAvailable`, `AssetInventory.maximumReservedLocales` and `reservedLocales`, and names the folders the server can read. Opens no file. |
+| `speech_status` | read | Reads `SpeechTranscriber.isAvailable`, `AssetInventory.maximumReservedLocales` and `reservedLocales`, and names the folders you chose. |
+| `speech_choose_folder` | update | Opens the macOS folder panel, where you choose the folders the server may use. |
 | `speech_list_locales` | read | Lists a module's `supportedLocales` and `installedLocales` with their English names, and `supportedLocale(equivalentTo:)`. |
 | `speech_get_asset_status` | read | Reads `AssetInventory.status(forModules:)` for a module configuration. |
 | `speech_install_assets` | create | Downloads and installs a module's assets from Apple and reserves the locale. Needs `confirm=true`. |
@@ -28,16 +29,16 @@ A long recording is held by the server under an id made of the audio file's name
 
 ## What it can reach
 
-The server runs inside the macOS App Sandbox, and the sandbox, not the server's own code, decides which files it can reach. It has no setting for folders.
+The server runs inside the macOS App Sandbox and no folder is written into its code or its entitlements. It reaches only the folders you choose, in the macOS folder panel that `speech_choose_folder` opens.
 
-- It can read `~/Desktop`, `~/Documents`, `~/Code`, `~/Downloads` and `~/Music`. Downloads and Music come from the standard entitlements `com.apple.security.files.downloads.read-only` and `com.apple.security.assets.music.read-only`; Desktop, Documents and Code are read-only home-relative exceptions.
-- It writes only the custom language models `speech_prepare_custom_language_model` builds, inside its own sandbox container, which needs no entitlement, and its log. It never deletes or overwrites a model.
+- A chosen folder is open to the server with everything inside it, for reading only. Choose the narrowest folder that holds what you need.
+- The choice is kept in the server's own sandbox container as a security-scoped bookmark and holds after a restart. To withdraw every choice, delete `chosen-folders.plist` from `~/Library/Containers/codes.eneko.apple-speech-mcp/Data/Library/Application Support` and restart Claude.
+- It writes only the custom language models `speech_prepare_custom_language_model` builds, inside its own sandbox container, and its log. It never deletes or overwrites a model.
 - A path that is a Finder alias, or that goes through a folder alias, is followed to the original, and the result says so. An alias whose original is gone or cannot be read fails the call.
 - It has no network entitlement and sends no Apple event. `speech_install_assets` asks the system to download models; whether the system can do that for a sandboxed program was not tested.
+- It asks for no speech recognition permission: the server never calls `requestAuthorization`, which belongs to `SFSpeechRecognizer`.
 
-The permission macOS asks for is the Files & Folders one, the first time a call reaches `~/Desktop`, `~/Documents` or `~/Downloads`. `~/Code` is not protected by macOS and asks for nothing. If the answer was no, turn the folder on under System Settings → Privacy & Security → Files & Folders → `apple-speech-mcp` (add the server with + first if it is not listed); it takes effect at once. Before macOS 27.3 that list cannot be edited, and the only way is Full Disk Access, which is the whole disk. No speech recognition permission is asked for: the server never calls `requestAuthorization`, which belongs to `SFSpeechRecognizer`.
-
-An error says which of two things refused a path. A refusal by macOS names the folders above and says what to do. An ordinary permission error (the file's own mode) says so, and System Settings is not the fix. `speech_status` opens no folder, so it never shows a permission dialog, and the server shows none at launch either.
+A call for a file outside the chosen folders changes nothing and says to call `speech_choose_folder`, which opens the panel at that file's folder. An ordinary permission error (the file's own mode) says so instead.
 
 ## Log
 
@@ -70,8 +71,7 @@ The tests run against a double of the Speech framework and invented data, and a 
 
 ## Known limits
 
-- **Run against the packed server, which was signed with a Developer ID and sandboxed:** `initialize`, `tools/list`, a call with an argument the tool does not list, the refusals of `speech_install_assets` and `speech_release_locale` without `confirm`, an unknown analysis id, a file outside the five folders (refused by macOS with the folders named) and a file that does not exist in `~/Code` (reported as missing, which shows the folder is reachable).
-- **Not run:** any transcription, `speech_install_assets`, `speech_reserve_locale`, `speech_release_locale` past its refusals, `speech_prepare_custom_language_model`, a read in `~/Desktop`, `~/Documents`, `~/Downloads` or `~/Music`, the macOS permission dialog, and whether `com.apple.security.assets.music.read-only` opens `~/Music` to this server. Whether a model can download inside the sandbox without a network entitlement is untested.
+- **Not run:** any transcription, `speech_install_assets`, `speech_reserve_locale`, `speech_release_locale` past its refusals and `speech_prepare_custom_language_model` through the packed server. Whether a model can download inside the sandbox without a network entitlement is untested.
 - `SpeechDetector` reports no speech segments: Apple's results currently only carry errors.
 - Whether `asset` opens Ogg Opus or Matroska is untested; MP4 and MOV sound tracks are read through `AssetInputSequenceProvider`.
 - Analyses end with the server process and cannot be listed afterwards.

@@ -66,6 +66,7 @@ public enum ToolCatalog {
 
     public static func all() -> [Tool] {
         [
+            ChosenFolders.tool(prefix: "speech"),
             status, listLocales, getAssetStatus, installAssets, reserveLocale, releaseLocale,
             transcribe, transcribeDictation, listAnalyses, getResults, cancelAnalysis, prepareCustomLanguageModel,
             listSupportedPhonemes,
@@ -215,7 +216,7 @@ public enum ToolCatalog {
     static let status = Tool(
         name: statusName,
         title: "Speech availability, reservations and folders",
-        description: "Reports whether Speech is available, the reserved locales and the folders this server can read.",
+        description: "Reports whether Speech is available, the reserved locales and the folders the person chose for this server.",
         inputSchema: object(properties: [:]),
         annotations: readOnly, effect: .read, on: "speech service"
     )

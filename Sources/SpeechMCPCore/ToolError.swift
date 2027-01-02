@@ -21,24 +21,8 @@ public enum ToolError: Error, Equatable {
 
     static let detailWidth = 2_000
 
-    static func macOSRefusal(path: String, home: String = UserHome.path) -> String {
-        let folders = Folders.reachable(home: home)
-        let reach = "The App Sandbox, which macOS enforces, decides what this server can reach: it can \(Folders.summary(folders))."
-        guard let folder = Folders.containing(path, in: folders) else {
-            return "macOS refused access to '\(ToolStandard.echo(path))': it is outside the folders this server can reach. \(reach) Copy the file into one of those folders and pass its new path."
-        }
-        guard folder.isProtectedByPrivacy else {
-            return """
-                macOS refused access to '\(ToolStandard.echo(path))' although it is inside \(Folders.shortName(folder)), which the \
-                sandbox allows. The file or its folder may carry a system flag such as Locked in Finder's Get Info, or an access \
-                control entry that denies this server.
-                """
-        }
-        return """
-            macOS refused access to '\(ToolStandard.echo(path))' although it is inside \(Folders.shortName(folder)), which the \
-            sandbox allows. That is macOS's privacy permission, not the file's own permissions: open System Settings → Privacy & \
-            Security → Files & Folders → apple-speech-mcp and turn on \(folder.name). It takes effect at once.
-            """
+    static func macOSRefusal(path: String, folders: ChosenFolders = .shared) -> String {
+        folders.refusal(path: path, prefix: "speech")
     }
 
     static func clipped(_ detail: String) -> String {
@@ -48,7 +32,7 @@ public enum ToolError: Error, Equatable {
     public var message: String {
         switch self {
         case .aliasNotFollowed(let problem):
-            return problem.localizedDescription
+            return FinderAlias.explanation(of: problem, chooser: "speech" + ChosenFolders.toolSuffix)
 
         case .missingArgument(let name):
             return "Missing required argument '\(name)'."
