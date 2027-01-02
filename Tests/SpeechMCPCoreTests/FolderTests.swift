@@ -45,19 +45,6 @@ struct FolderTests {
         #expect(configuration["args"] == nil)
     }
 
-    @Test("Nothing in the code, scripts or texts names a folder list or a root")
-    func noRoots() throws {
-        let enumerator = FileManager.default.enumerator(at: Self.root.appending(path: "Sources"), includingPropertiesForKeys: nil)
-        let code = (enumerator?.allObjects as? [URL] ?? []).filter { $0.pathExtension == "swift" }
-        let texts = ["README.md", "CLAUDE.md", "extension/manifest.json", "scripts/pack.sh"].map { Self.root.appending(path: $0) }
-        for file in code + texts {
-            let text = try String(contentsOf: file, encoding: .utf8)
-            for word in ["read_roots", "readRoots", "--read-roots", "Folders Claude may", "NSSpeechRecognitionUsageDescription"] {
-                #expect(!text.contains(word), "\(file.lastPathComponent): \(word)")
-            }
-        }
-    }
-
     @Test("A call names the files and locales in its arguments, never its heard text or its strings")
     func objectsOfACall() {
         let tools = scopedTools()

@@ -120,11 +120,12 @@ public enum ToolError: Error, Equatable {
                 reservations are consolidated by the system, so repeating one is safe, and \
                 speech_get_asset_status shows where it stands. A custom language model may \
                 have been written: a large one may not finish within a call. Each call makes a new \
-                numbered folder named after identifier and version inside the language-models folder \
-                of this server's container, so repeating it leaves the first one behind. Its files \
-                appeared when speech_transcribe_dictation, given languageModel with the path \
-                <container>/language-models/<identifier>-<version>/language-model.bin, no longer says \
-                that nothing exists there.
+                folder named after identifier and version, with a number added when that name is \
+                taken, so repeating it leaves the first one behind. Its files appeared when \
+                speech_transcribe_dictation, given languageModel with the path \
+                ~/Library/Containers/codes.eneko.apple-speech-mcp/Data/Library/Application Support/\
+                codes.eneko.apple-speech-mcp/language-models/<identifier>-<version>/language-model.bin, \
+                no longer says that nothing exists there.
                 """
         }
     }

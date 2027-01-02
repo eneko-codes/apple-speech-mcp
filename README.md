@@ -1,6 +1,6 @@
 # apple-speech-mcp
 
-A local MCP server, written in Swift on Apple's Speech framework, that exposes to Claude what Speech offers developers on macOS 27: `SpeechAnalyzer` with `SpeechTranscriber` and `DictationTranscriber`, the locale assets they need, contextual strings, custom language models and phonemes. It ships as a Claude extension, and each of its 14 tools is a permission switch in Claude. Transcription runs on this Mac. There is no microphone capture, no `SFSpeechRecognizer` and no third-party library.
+A local MCP server, written in Swift on Apple's Speech framework, that exposes to Claude what Speech offers developers on macOS 27.3: `SpeechAnalyzer` with `SpeechTranscriber` and `DictationTranscriber`, the locale assets they need, contextual strings, custom language models and phonemes. It ships as a Claude extension, and each of its 14 tools is a permission switch in Claude. Transcription runs on this Mac. There is no microphone capture, no `SFSpeechRecognizer` and no third-party library.
 
 Not affiliated with or endorsed by Apple Inc.
 
@@ -42,14 +42,14 @@ A call for a file outside the chosen folders changes nothing and says to call `s
 
 ## Log
 
-Every call is logged to `~/Library/Logs/codes.eneko.mcp/apple-speech-mcp-<date>.jsonl`, one JSON object a line, readable by your account only and kept for 90 days. A line holds the time, the server and its version, the tool, its effect, the kind of object, the name and identifier of each audio file, locale, analysis or model named in the call (names cut to 60 characters), how many there were, the outcome, the kind of error and the duration. It never holds text that was heard, a contextual string, a result or the text of an error. An analysis is named by its audio file.
+Every call is logged to `~/Library/Logs/codes.eneko.mcp/apple-speech-mcp-<date>.jsonl`, one JSON object a line, readable by your account only and kept for 90 days. A line holds the time, the server and its version, the tool, its effect, the kind of object, the name and identifier of each audio file, locale, analysis, model or chosen folder of the call (names cut to 60 characters), how many there were, the outcome, the kind of error and the duration. It never holds text that was heard, a contextual string, a result or the text of an error. An analysis is named by its audio file.
 
 ## Install
 
 ### Requirements
 
-- macOS 27 or later on Apple silicon
-- Swift 6.0 or later (Xcode 27 ships it)
+- macOS 27.3 or later on Apple silicon
+- Swift 6.0 or later (Xcode 27.3 or later ships it)
 - A code signing identity. Ad hoc works, but every rebuild then asks for permission again.
 
 ### Build and install
