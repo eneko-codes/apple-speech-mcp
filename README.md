@@ -34,6 +34,7 @@ The server runs inside the macOS App Sandbox and no folder is written into its c
 - A chosen folder is open to the server with everything inside it, for reading only. Choose the narrowest folder that holds what you need.
 - The choice is kept in the server's own sandbox container as a security-scoped bookmark and holds after a restart. To withdraw every choice, delete `chosen-folders.plist` from `~/Library/Containers/codes.eneko.apple-speech-mcp/Data/Library/Application Support` and restart Claude.
 - It writes only the custom language models `speech_prepare_custom_language_model` builds, inside its own sandbox container, and its log. It never deletes or overwrites a model.
+- A path that is a Finder alias, or that goes through a folder alias, is followed to the original, and the result says so. An alias whose original is gone or cannot be read fails the call.
 - It has no network entitlement and sends no Apple event. `speech_install_assets` asks the system to download models; whether the system can do that for a sandboxed program was not tested.
 - It asks for no speech recognition permission: the server never calls `requestAuthorization`, which belongs to `SFSpeechRecognizer`.
 

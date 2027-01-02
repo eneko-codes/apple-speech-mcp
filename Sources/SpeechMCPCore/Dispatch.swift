@@ -43,22 +43,28 @@ public struct SpeechTools: ToolHandler {
     public func handle(_ parameters: ToolCall) async -> ToolOutput {
         let started = ContinuousClock.now
         let declared = declaredObjects(in: parameters.arguments)
-        let outcome = await Deadline.run(within: timeout) {
-            do {
-                return Result<Reply, any Error>.success(try await run(parameters))
-            } catch {
-                return .failure(error)
+        let trail = FinderAlias.Trail()
+        let outcome = await FinderAlias.$trail.withValue(trail) {
+            await ToolStandard.$noticesAddedLater.withValue({ trail.notices }) {
+                await Deadline.run(within: timeout) {
+                    do {
+                        return Result<Reply, any Error>.success(try await run(parameters))
+                    } catch {
+                        return .failure(error)
+                    }
+                }
             }
         }
         switch outcome {
         case .success(let reply)?:
-            return ToolOutput(text: reply.text, objects: reply.objects, count: reply.count)
+            return ToolOutput(
+                text: ToolStandard.withNotices(trail.notices, reply.text), objects: reply.objects, count: reply.count)
         case .failure(let error)?:
-            return failure(error, tool: parameters.name, since: started, objects: declared)
+            return failure(error, tool: parameters.name, since: started, objects: declared, notices: trail.notices)
         case nil:
             return failure(
                 ToolError.timedOut(seconds: Int(timeout.components.seconds)),
-                tool: parameters.name, since: started, objects: declared)
+                tool: parameters.name, since: started, objects: declared, notices: trail.notices)
         }
     }
 
@@ -88,11 +94,13 @@ public struct SpeechTools: ToolHandler {
 
     private func failure(
         _ error: any Error, tool: String, since started: ContinuousClock.Instant,
-        objects: [TouchedObject]
+        objects: [TouchedObject], notices: [String]
     ) -> ToolOutput {
         Diagnostics.toolFailed(tool, error: error, since: started)
         let reported = error as? ToolError ?? ToolError.storeFailure(error.localizedDescription)
-        return ToolOutput(failure: Diagnostics.kind(of: reported), text: reported.message, objects: objects)
+        return ToolOutput(
+            failure: Diagnostics.kind(of: reported), text: ToolStandard.withNotices(notices, reported.message),
+            objects: objects)
     }
 
     private func run(_ parameters: ToolCall) async throws -> Reply {
