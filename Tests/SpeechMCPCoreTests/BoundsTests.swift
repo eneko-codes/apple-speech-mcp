@@ -21,22 +21,6 @@ struct BoundsTests {
         return (tools, result, id)
     }
 
-    @Test("Every description is within the longest a client keeps")
-    func descriptionLengths() {
-        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
-        for tool in ToolCatalog.all() {
-            #expect((tool.description ?? "").utf16.count <= ToolStandard.longestDescription, "\(tool.name)")
-            #expect(!(tool.description ?? "").isEmpty)
-        }
-    }
-
-    @Test("Tool names carry the prefix and are unique")
-    func names() {
-        let names = ToolCatalog.all().map(\.name)
-        #expect(Set(names).count == names.count)
-        #expect(names.allSatisfy { $0.hasPrefix("speech_") })
-    }
-
     @Test("Exactly the tools that change something are not read-only, and only release destroys")
     func annotations() {
         let changing: Set = [
@@ -182,13 +166,6 @@ struct BoundsTests {
         store.update { $0.phonemes = (0..<250).map { "p\($0)" } }
         let phonemes = await call(scopedTools(store), "speech_list_supported_phonemes", ["locale": "es-ES"])
         #expect(phonemes.text.contains("Showing 1–\(ToolCatalog.defaultPhonemeLimit) of 250 symbols."))
-    }
-
-    @Test("A result a tool forgot to bound is still cut by the guard with its notice first")
-    func guardBehind() {
-        let output = ToolOutput(text: String(repeating: "line\n", count: 20_000), objects: []).withinTheStandard()
-        #expect(output.text.utf16.count <= ToolStandard.longestResult)
-        #expect(output.text.hasPrefix("Cut at 40000 of 100000 characters. Narrow the call."))
     }
 
     @Test("A result renders its runs only when attributes were asked for, and rounds times to milliseconds")

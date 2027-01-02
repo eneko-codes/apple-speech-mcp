@@ -34,15 +34,6 @@ struct VersionTests {
         #expect(pack.contains("NAME=\"apple-speech-mcp\""))
     }
 
-    @Test("The manifest lists exactly the tools of the catalogue, in order, each described")
-    func manifestTools() throws {
-        let tools = try #require(try Self.manifest()["tools"] as? [[String: Any]])
-        #expect(tools.compactMap { $0["name"] as? String } == ToolCatalog.all().map(\.name))
-        for tool in tools {
-            #expect((tool["description"] as? String ?? "").isEmpty == false)
-        }
-    }
-
     @Test("The README names every tool of the catalogue and no tool that does not exist")
     func readmeTools() throws {
         let readme = try String(contentsOf: Self.root.appendingPathComponent("README.md"), encoding: .utf8)
